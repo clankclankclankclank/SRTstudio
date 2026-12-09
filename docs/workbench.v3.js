@@ -1,4 +1,4 @@
-import { exportStem, makeZip, serialize, stamp, uniqueSrtFiles } from "./transcript.mjs";
+import { replaceVocabulary, exportStem, makeZip, serialize, stamp, uniqueSrtFiles } from "./transcript.mjs";
 
 const $ = (id) => document.getElementById(id);
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -174,7 +174,7 @@ function renderStyledCaption() {
   $("caption-safe").hidden = !controls.safe.checked;
 }
 
-$("style-form").oninput = renderStyledCaption;
+$("style-form").oninput = () => { renderStyledCaption(); renderExportPreview(); };
 $("sync-form").onsubmit = event => {
   event.preventDefault();
   const item = selectedOutput();
@@ -199,7 +199,7 @@ function renderExportPreview() {
   const cues = queue.find(item => item.id === current)?.cues ?? [];
   const flagged = cues.map((cue, i) => reviewCue(cue, cues[i - 1], cues[i + 1])).filter(issues => issues.length);
   $("export-review").textContent = flagged.length ? flagged.length + " cues flagged for review. Exports are still available." : "No timing or readability flags.";
-  $("export-content").textContent = $("export-preview").open ? serialize(cues, $("preview-format").value) : "";
+  $("export-content").textContent = $("export-preview").open ? serialize(cues, $("preview-format").value, Object.fromEntries(new FormData($("style-form")))) : "";
 }
 $("preview-format").onchange = renderExportPreview;
 $("export-preview").ontoggle = renderExportPreview;
@@ -637,7 +637,7 @@ document.querySelectorAll("[data-format]").forEach((btn) => {
     const item = queue.find((i) => i.id === current);
     if (!item?.cues) return;
     const format = btn.dataset.format;
-    download(new Blob([serialize(item.cues, format)], {
+    download(new Blob([serialize(item.cues, format, Object.fromEntries(new FormData($("style-form"))))], {
       type: (format === "vtt" ? "text/vtt" : "text/plain") + ";charset=utf-8"
     }), exportStem(item.file.name) + "." + format);
   };
@@ -654,3 +654,10 @@ if (!supported) {
 render();
 document.documentElement.dataset.ready = "true";
 $("boot-notice").hidden = true;
+
+$("vocab-form").onsubmit=e=>{
+ e.preventDefault();const item=queue.find(i=>i.id===current),form=e.currentTarget;
+ if(!item?.cues)return;
+ try{const result=replaceVocabulary(item.cues,form.elements.source.value,form.elements.replacement.value);$("vocab-status").textContent=result.count+" exact matches found.";if(result.count&&confirm("Replace "+result.count+" exact matches in this file?")){item.cues=result.cues;renderCaptions(item,true);$("vocab-status").textContent=result.count+" matches replaced.";}}
+ catch(err){$("vocab-status").textContent=err.message;}
+};

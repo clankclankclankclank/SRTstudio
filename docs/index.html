@@ -206,11 +206,11 @@
               <label><input name="safe" type="checkbox" checked> Show safe area</label>
             </form>
             <div class="caption-stage"><div id="caption-safe" class="caption-safe"></div><div id="caption-overlay" class="caption-overlay"></div></div>
-            <small>Preview only. Subtitle downloads contain text and timing.</small>
+            <small>ASS export includes font, size and placement. SRT, WebVTT and text exports remain unstyled.</small>
           </details>
-          <details id="export-preview">
+          <details><summary>Vocabulary corrections</summary><form id="vocab-form"><label>Exact original term <input name="source" required maxlength="200"></label><label>Correct spelling <input name="replacement" required maxlength="200"></label><button class="button" type="submit">Review and replace</button><p id="vocab-status" role="status"></p></form><small>Case-sensitive, local replacement. Review matches before applying.</small></details><details id="export-preview">
             <summary>Preview export</summary>
-            <label>Format <select id="preview-format"><option value="srt">SRT</option><option value="vtt">WebVTT</option><option value="txt">Text</option></select></label>
+            <label>Format <select id="preview-format"><option value="srt">SRT</option><option value="vtt">WebVTT</option><option value="txt">Text</option><option value="ass">Styled ASS</option></select></label>
             <p id="export-review" role="status"></p>
             <pre id="export-content"></pre>
           </details>
@@ -218,6 +218,7 @@
             <button type="button" class="button primary" data-format="srt">Download SRT</button>
             <button type="button" class="button" data-format="vtt">WebVTT</button>
             <button type="button" class="button" data-format="txt">Text</button>
+            <button type="button" class="button" data-format="ass">Styled ASS</button>
           </div>
         </div>
       </section>
