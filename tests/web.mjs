@@ -83,3 +83,7 @@ test("ASS export applies style and neutralizes override tags",()=>{
   assert.ok(!result.includes("{\\pos"));
   assert.ok(result.includes("\\Nworld"));
 });
+
+test("vocabulary correction preserves timing and treats replacement literally",async()=>{
+ const {replaceVocabulary}=await import("../docs/transcript.mjs");const cues=[{start:0,end:1,text:"Yuzha Yuzha"}];const r=replaceVocabulary(cues,"Yuzha","Yuzuha");assert.equal(r.count,2);assert.deepEqual(r.cues,[{start:0,end:1,text:"Yuzuha Yuzuha"}]);assert.equal(cues[0].text,"Yuzha Yuzha");
+});

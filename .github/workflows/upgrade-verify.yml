@@ -1,0 +1,16 @@
+name: Upgrade verification
+on:
+  push:
+    branches: ['upgrade/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --input-type=module --check < docs/workbench.v3.js && node --test tests/web.mjs

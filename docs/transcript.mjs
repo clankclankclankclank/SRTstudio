@@ -141,3 +141,11 @@ export function serializeAss(cues, style = {}) {
   });
   return [...header,...events].join('\n')+'\n';
 }
+
+export function replaceVocabulary(cues,source,replacement){
+ const from=String(source).trim(),to=String(replacement).trim();
+ if(!from||!to||from.length>200||to.length>200)throw Error('Enter two non-empty terms (max 200 characters).');
+ let count=0;
+ const next=cues.map(c=>{const parts=c.text.split(from);count+=parts.length-1;return {...c,text:parts.join(to)}});
+ return {cues:next,count};
+}

@@ -208,7 +208,7 @@
             <div class="caption-stage"><div id="caption-safe" class="caption-safe"></div><div id="caption-overlay" class="caption-overlay"></div></div>
             <small>ASS export includes font, size and placement. SRT, WebVTT and text exports remain unstyled.</small>
           </details>
-          <details id="export-preview">
+          <details><summary>Vocabulary corrections</summary><form id="vocab-form"><label>Exact original term <input name="source" required maxlength="200"></label><label>Correct spelling <input name="replacement" required maxlength="200"></label><button class="button" type="submit">Review and replace</button><p id="vocab-status" role="status"></p></form><small>Case-sensitive, local replacement. Review matches before applying.</small></details><details id="export-preview">
             <summary>Preview export</summary>
             <label>Format <select id="preview-format"><option value="srt">SRT</option><option value="vtt">WebVTT</option><option value="txt">Text</option><option value="ass">Styled ASS</option></select></label>
             <p id="export-review" role="status"></p>
