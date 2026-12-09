@@ -174,7 +174,7 @@ function renderStyledCaption() {
   $("caption-safe").hidden = !controls.safe.checked;
 }
 
-$("style-form").oninput = renderStyledCaption;
+$("style-form").oninput = () => { renderStyledCaption(); renderExportPreview(); };
 $("sync-form").onsubmit = event => {
   event.preventDefault();
   const item = selectedOutput();
@@ -199,7 +199,7 @@ function renderExportPreview() {
   const cues = queue.find(item => item.id === current)?.cues ?? [];
   const flagged = cues.map((cue, i) => reviewCue(cue, cues[i - 1], cues[i + 1])).filter(issues => issues.length);
   $("export-review").textContent = flagged.length ? flagged.length + " cues flagged for review. Exports are still available." : "No timing or readability flags.";
-  $("export-content").textContent = $("export-preview").open ? serialize(cues, $("preview-format").value) : "";
+  $("export-content").textContent = $("export-preview").open ? serialize(cues, $("preview-format").value, Object.fromEntries(new FormData($("style-form")))) : "";
 }
 $("preview-format").onchange = renderExportPreview;
 $("export-preview").ontoggle = renderExportPreview;
@@ -637,7 +637,7 @@ document.querySelectorAll("[data-format]").forEach((btn) => {
     const item = queue.find((i) => i.id === current);
     if (!item?.cues) return;
     const format = btn.dataset.format;
-    download(new Blob([serialize(item.cues, format)], {
+    download(new Blob([serialize(item.cues, format, Object.fromEntries(new FormData($("style-form"))))], {
       type: (format === "vtt" ? "text/vtt" : "text/plain") + ";charset=utf-8"
     }), exportStem(item.file.name) + "." + format);
   };

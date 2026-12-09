@@ -75,3 +75,11 @@ test("digital silence is omitted but quiet speech and timing are preserved", asy
   assert.deepEqual(filterQuiet([{ start:0, end:.6, text:"made up" },good,
     { start:2, end:2.7, text:"more hallucination" }], env), [good]);
 });
+
+test("ASS export applies style and neutralizes override tags",()=>{
+  const result=serialize([{start:1.01,end:2.45,text:"Hello {\\pos(1,2)}\nworld"}],"ass",{font:"Georgia",size:24,placement:"top"});
+  assert.match(result,/Style: Default,Georgia,48,/);
+  assert.match(result,/Dialogue: 0,0:00:01\.01,0:00:02\.45,/);
+  assert.ok(!result.includes("{\\pos"));
+  assert.ok(result.includes("\\Nworld"));
+});

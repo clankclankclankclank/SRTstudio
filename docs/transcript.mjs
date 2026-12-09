@@ -34,7 +34,8 @@ export function normalizeCues(chunks, duration) {
 
 const escapeCue = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-export function serialize(cues, format) {
+export function serialize(cues, format, style) {
+  if (format === "ass") return serializeAss(cues, style);
   if (format === "txt") return cues.map((c) => c.text).join("\n") + "\n";
   if (format !== "srt" && format !== "vtt") throw new Error("Unknown subtitle format.");
   const sep = format === "srt" ? "," : ".";
@@ -111,4 +112,32 @@ export function makeZip(entries) {
   end.setUint32(12, centralLength, true);
   end.setUint32(16, offset, true);
   return new Blob([...locals, ...central, end.buffer], { type: "application/zip" });
+}
+
+// ASS uses centiseconds and a fixed 1920x1080 script resolution.
+export function serializeAss(cues, style = {}) {
+  const fonts = {'system-ui':'Arial',Georgia:'Georgia',monospace:'Courier New'};
+  const font = fonts[style.font] || 'Arial';
+  const rawSize = Number(style.size);
+  const size = Number.isFinite(rawSize) ? Math.min(80, Math.max(24, Math.round(rawSize * 2))) : 44;
+  const alignment = {top:8,center:5,bottom:2}[style.placement] || 2;
+  const time = seconds => {
+    const n=Math.max(0,Math.round(Number(seconds)*100));
+    if(!Number.isFinite(n))throw Error('Invalid cue time');
+    return Math.floor(n/360000)+':'+pad(Math.floor(n/6000)%60)+':'+pad(Math.floor(n/100)%60)+'.'+pad(n%100);
+  };
+  // Neutralize override tags and control sequences without executing user text.
+  const safe = s => String(s).replace(/\\/g,'＼').replace(/{/g,'｛').replace(/}/g,'｝').replace(/\r?\n/g,'\\N').replace(/[\x00-\x09\x0b-\x1f]/g,'');
+  const header = [
+    '[Script Info]','ScriptType: v4.00+','PlayResX: 1920','PlayResY: 1080','WrapStyle: 0','ScaledBorderAndShadow: yes','',
+    '[V4+ Styles]',
+    'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
+    'Style: Default,'+font+','+size+',&H00FFFFFF,&H000000FF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,3,1,'+alignment+',96,96,64,1','',
+    '[Events]','Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'
+  ];
+  const events=cues.map(c=>{
+    if(!Number.isFinite(c.start)||!Number.isFinite(c.end)||c.start<0||c.end<=c.start)throw Error('Invalid cue time');
+    return 'Dialogue: 0,'+time(c.start)+','+time(Math.max(c.end,Math.round(c.start*100)/100+0.01))+',Default,,0,0,0,,'+safe(c.text);
+  });
+  return [...header,...events].join('\n')+'\n';
 }
