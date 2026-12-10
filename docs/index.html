@@ -186,7 +186,7 @@
             <canvas id="cue-wave" aria-hidden="true"></canvas>
             <input id="cue-seek" type="range" min="0" max="0" step=".01" aria-label="Scrub audio timeline">
           </div>
-          <div class="caption-header" id="cue-count"></div>
+          <div class="caption-header" id="cue-count"></div><details><summary>Speaker review (experimental)</summary><form id="speaker-form"><label>Expected speakers <select name="count"><option>2</option><option>3</option><option>4</option><option>5</option></select></label><button class="button" type="submit">Suggest speaker labels</button><p id="speaker-status" role="status"></p></form><button class="button" type="button" id="speaker-export">Export speaker-labelled SRT</button><small>Local acoustic clustering of existing cues. Not a trained diarization model; overlapping voices and similar speakers may be mislabeled. Edit speaker labels manually.</small></details><details><summary>Device calibration</summary><p id="calibration-result">Run a transcription to measure this device.</p></details>
           <div class="captions" id="captions" aria-label="Transcribed cues"></div>
           <details>
             <summary>Subtitle synchronization</summary>

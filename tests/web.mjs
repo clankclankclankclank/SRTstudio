@@ -94,3 +94,10 @@ test("Framecut export matches the captions.place contract",async()=>{
 test("checkpoint resets unfinished work but retains completed cues",async()=>{
  const {checkpointItems}=await import("../docs/transcript.mjs");const file={name:"test.wav",size:10,lastModified:1};const cues=[{start:0,end:1,text:"hello"}];const r=checkpointItems([{file,status:"active",cues},{file,status:"done",cues,settingsKey:"quick:en"}]);assert.equal(r[0].status,"queued");assert.equal(r[0].cues,undefined);assert.deepEqual(r[1].cues,cues);
 });
+
+test("local speaker suggestions separate synthetic acoustic profiles",async()=>{
+ const {suggestSpeakers}=await import("../docs/speakers.mjs"),rate=16000,pcm=new Float32Array(rate*4);
+ for(let i=0;i<pcm.length;i++)pcm[i]=.2*Math.sin(2*Math.PI*(Math.floor(i/rate)%2?1000:250)*i/rate);
+ const cues=Array.from({length:4},(_,i)=>({start:i,end:i+1,text:"x"}));
+ const labels=suggestSpeakers(pcm,cues,2);assert.equal(labels[0].speaker,labels[2].speaker);assert.equal(labels[1].speaker,labels[3].speaker);assert.notEqual(labels[0].speaker,labels[1].speaker);
+});

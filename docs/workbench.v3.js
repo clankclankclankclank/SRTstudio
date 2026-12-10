@@ -217,6 +217,7 @@ function renderCaptions(selected, keepAudio = false) {
   }
   const { cues } = selected;
   const flagged = cues.filter((cue, i) => reviewCue(cue, cues[i - 1], cues[i + 1]).length).length;
+  $("calibration-result").textContent=selected.processingSeconds&&selected.audioSeconds?("Last run: "+selected.processingSeconds.toFixed(1)+"s for "+selected.audioSeconds.toFixed(1)+"s audio · "+(selected.processingSeconds/selected.audioSeconds).toFixed(2)+"× real-time (includes model loading)"):"Run a transcription to measure this device.";
   $("cue-count").textContent = cues.length + (cues.length === 1 ? " CUE" : " CUES") + (flagged ? " · " + flagged + " TO REVIEW" : "");
   $("captions").replaceChildren(...cues.map((cue, i) => {
     const at = element("button", "button ghost", stamp(cue.start).replace(/^00:/, ""));
@@ -237,6 +238,7 @@ function renderCaptions(selected, keepAudio = false) {
     const body = element("div", "");
     const issues = reviewCue(cue, cues[i - 1], cues[i + 1]);
     body.append(element("p", "", cue.text));
+    if(cue.speaker) body.append(element("small", "", cue.speaker+(Number.isFinite(cue.separation)?" · acoustic separation "+cue.separation+"% (not confidence)":"")));
     if (issues.length) body.append(element("small", "", issues.join(" · ")));
     const editor = element("details", "");
     editor.append(element("summary", "", "Edit cue " + (i + 1)));
@@ -256,6 +258,7 @@ function renderCaptions(selected, keepAudio = false) {
       label.append(input);
       form.append(label, element("br", ""));
     }
+    const speakerLabel=element("label","","Speaker (optional) ");const speaker=element("input","");speaker.maxLength=80;speaker.value=cue.speaker||"";speakerLabel.append(speaker);form.append(speakerLabel,element("br",""));
     const save = element("button", "button ghost", "Save cue");
     const feedback = element("small", "");
     feedback.setAttribute("role", "status");
@@ -272,7 +275,7 @@ function renderCaptions(selected, keepAudio = false) {
         feedback.textContent = " Enter text and valid timestamps in cue order.";
         return;
       }
-      Object.assign(cue, { start, end, text });
+      Object.assign(cue, { start, end, text, speaker:speaker.value.trim(), separation:undefined });
       renderCaptions(selected, true);
       const updated = $("captions").children[i].querySelector("details");
       updated.open = true;
@@ -563,6 +566,7 @@ $("start").onclick = async () => {
         const useSampleSettings = item.file.name === "srt-studio-sample.m4a" &&
           item.file.lastModified === 0 && options.model === "accurate" && !options.language;
         const runOptions = useSampleSettings ? {...options, model: "english", device: "wasm"} : options;
+        const seconds=pcm.length/RATE,startedAt=performance.now();
         const result = await askWorker(item.id, pcm, runOptions, (ev) => {
           if (isCancelled()) return;
           if (ev.type === "download") say("Downloading " + modeName(ev.model) + " model", mb(ev.read) + " / " + mb(ev.total) + " · first run", ev.read / ev.total);
@@ -587,6 +591,7 @@ $("start").onclick = async () => {
         item.settingsKey = options.settingsKey;
         item.cues = result.cues;
         item.status = "done";
+        item.processingSeconds=(performance.now()-startedAt)/1000;item.audioSeconds=seconds;
         item.note = result.cues.length + (result.cues.length === 1 ? " cue" : " cues") + " · " + modeName(result.model) + " · " + deviceName(result.device);
         done++;
         render(done === 1 && current === undefined ? item.id : undefined);
@@ -689,3 +694,18 @@ async function checkpointAction(action){
 $("checkpoint-save").onclick=()=>checkpointAction("save");
 $("checkpoint-load").onclick=()=>checkpointAction("load");
 $("checkpoint-delete").onclick=()=>checkpointAction("delete");
+
+$("speaker-form").onsubmit=async e=>{
+ e.preventDefault();const item=selectedOutput(),status=$("speaker-status"),button=e.currentTarget.querySelector('button');
+ if(active||!item?.cues?.length)return;
+ if(!confirm("Generate experimental speaker suggestions for this file? Existing speaker labels will be replaced."))return;
+ const count=Number(e.currentTarget.elements.count.value);button.disabled=true;let task;
+ try{
+  status.textContent="Analyzing audio locally…";const pcm=await decode(item.file);
+  const labels=await new Promise((resolve,reject)=>{task=new Worker(new URL("./speaker-worker.mjs",import.meta.url),{type:"module"});task.onmessage=({data})=>data.error?reject(Error(data.error)):resolve(data.labels);task.onerror=()=>reject(Error("Speaker analysis worker failed."));task.postMessage({pcm,cues:item.cues,count},[pcm.buffer]);});
+  if(!queue.includes(item)||labels.length!==item.cues.length)throw Error("Caption list changed during analysis. Retry.");
+  item.cues=item.cues.map((cue,i)=>({...cue,...labels[i]}));if(current===item.id)renderCaptions(item,true);
+  status.textContent="Suggestions added. Review each speaker label; acoustic separation is not recognition confidence.";
+ }catch(err){status.textContent=err.message;}finally{task?.terminate();button.disabled=false;}
+};
+$("speaker-export").onclick=()=>{const item=selectedOutput();if(!item?.cues)return;const cues=item.cues.map(c=>({...c,text:(c.speaker?c.speaker+": ":"")+c.text}));download(new Blob([serialize(cues,"srt")],{type:"text/plain;charset=utf-8"}),exportStem(item.file.name)+".speakers.srt");};
