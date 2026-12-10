@@ -208,7 +208,7 @@
             <div class="caption-stage"><div id="caption-safe" class="caption-safe"></div><div id="caption-overlay" class="caption-overlay"></div></div>
             <small>ASS export includes font, size and placement. SRT, WebVTT and text exports remain unstyled.</small>
           </details>
-          <details><summary>Vocabulary corrections</summary><form id="vocab-form"><label>Exact original term <input name="source" required maxlength="200"></label><label>Correct spelling <input name="replacement" required maxlength="200"></label><button class="button" type="submit">Review and replace</button><p id="vocab-status" role="status"></p></form><small>Case-sensitive, local replacement. Review matches before applying.</small></details><details id="export-preview">
+          <details><summary>Vocabulary corrections</summary><form id="vocab-form"><label>Exact original term <input name="source" required maxlength="200"></label><label>Correct spelling <input name="replacement" required maxlength="200"></label><button class="button" type="submit">Review and replace</button><p id="vocab-status" role="status"></p></form><small>Case-sensitive, local replacement. Review matches before applying.</small></details><details><summary>Framecut caption interchange</summary><form id="framecut-form"><label>Project folder <input name="project" required maxlength="4096"></label><label>Clip ID <input name="clip" required maxlength="256"></label><label>Position <select name="placement"><option>bottom</option><option>middle</option><option>top</option></select></label><label>Size <select name="size"><option>medium</option><option>small</option><option>large</option></select></label><button class="button" type="submit">Download Framecut request</button><p id="framecut-status" role="status"></p></form><small>Exports the local API caption-placement request; does not connect to Framecut or modify a project.</small></details><details id="export-preview">
             <summary>Preview export</summary>
             <label>Format <select id="preview-format"><option value="srt">SRT</option><option value="vtt">WebVTT</option><option value="txt">Text</option><option value="ass">Styled ASS</option></select></label>
             <p id="export-review" role="status"></p>
@@ -223,7 +223,7 @@
         </div>
       </section>
     </section>
-    <section class="panel desktop-release" id="desktop" aria-labelledby="desktop-title">
+    <section class="panel"><h2>Local batch checkpoint</h2><p>Optional: store original audio and completed caption edits in this browser. Unfinished files restart from the beginning. Delete the checkpoint to remove its saved media.</p><div class="exports"><button class="button" id="checkpoint-save">Save checkpoint</button><button class="button" id="checkpoint-load">Restore checkpoint</button><button class="button" id="checkpoint-delete">Delete checkpoint</button></div><p id="checkpoint-status" role="status"></p></section><section class="panel desktop-release" id="desktop" aria-labelledby="desktop-title">
       <h2 id="desktop-title">SRT Studio for Windows</h2>
       <p>Transcribe larger batches locally. NVIDIA CUDA can substantially speed up transcription on a compatible GPU. CPU mode is also available.</p>
       <ul class="desktop-models">

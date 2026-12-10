@@ -149,3 +149,18 @@ export function replaceVocabulary(cues,source,replacement){
  const next=cues.map(c=>{const parts=c.text.split(from);count+=parts.length-1;return {...c,text:parts.join(to)}});
  return {cues:next,count};
 }
+
+export function framecutCaptions(cues,path,clipId,placement="bottom",size="medium"){
+ if(typeof path!=="string"||!path.trim()||path.length>4096||typeof clipId!=="string"||!clipId.trim()||clipId.length>256)throw Error("Enter the Framecut project folder and clip ID.");
+ if(!["top","middle","bottom"].includes(placement)||!["small","medium","large"].includes(size))throw Error("Invalid caption style.");
+ if(!Array.isArray(cues)||!cues.length||cues.length>50000)throw Error("Invalid cue count.");
+ const segments=cues.map(c=>{if(!Number.isFinite(c.start)||!Number.isFinite(c.end)||c.start<0||c.end<=c.start||typeof c.text!=="string"||!c.text.trim()||c.text.length>10000)throw Error("Invalid cue.");return {start:c.start,end:c.end,text:c.text}});
+ return {jsonrpc:"2.0",id:1,method:"captions.place",params:{path:path.trim(),clipId:clipId.trim(),segments,placement,size}};
+}
+export function checkpointItems(items){
+ if(!Array.isArray(items)||items.length>32)throw Error("Invalid queue.");
+ return items.map(i=>{if(!i.file||typeof i.file.name!=="string"||typeof i.file.size!=="number"||i.file.size<1||i.file.size>150*1024*1024)throw Error("Invalid media file.");
+ const cues=Array.isArray(i.cues)?i.cues.map(c=>{if(!Number.isFinite(c.start)||!Number.isFinite(c.end)||c.start<0||c.end<=c.start||typeof c.text!=="string"||c.text.length>10000)throw Error("Invalid checkpoint cue.");return {start:c.start,end:c.end,text:c.text}}):undefined;
+ if(cues?.length>50000)throw Error("Too many cues.");
+ return {file:i.file,key:JSON.stringify([i.file.name,i.file.size,i.file.lastModified]),status:i.status==="done"&&cues?.length?"done":"queued",cues:i.status==="done"?cues:undefined,settingsKey:typeof i.settingsKey==="string"?i.settingsKey:undefined};});
+}
