@@ -1,4 +1,4 @@
-import { replaceVocabulary, exportStem, makeZip, serialize, stamp, uniqueSrtFiles } from "./transcript.mjs";
+import { framecutCaptions, checkpointItems, replaceVocabulary, exportStem, makeZip, serialize, stamp, uniqueSrtFiles } from "./transcript.mjs";
 
 const $ = (id) => document.getElementById(id);
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -661,3 +661,31 @@ $("vocab-form").onsubmit=e=>{
  try{const result=replaceVocabulary(item.cues,form.elements.source.value,form.elements.replacement.value);$("vocab-status").textContent=result.count+" exact matches found.";if(result.count&&confirm("Replace "+result.count+" exact matches in this file?")){item.cues=result.cues;renderCaptions(item,true);$("vocab-status").textContent=result.count+" matches replaced.";}}
  catch(err){$("vocab-status").textContent=err.message;}
 };
+
+const checkpointDb=()=>new Promise((resolve,reject)=>{
+ const req=indexedDB.open("srt-studio-local-checkpoints",1);
+ req.onupgradeneeded=()=>req.result.createObjectStore("batch");
+ req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+});
+async function checkpointOp(mode,action){
+ const db=await checkpointDb();
+ try{return await new Promise((resolve,reject)=>{const tx=db.transaction("batch",mode);const req=action(tx.objectStore("batch"));tx.oncomplete=()=>resolve(req.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error("Checkpoint aborted."));});}finally{db.close();}
+}
+$("framecut-form").onsubmit=e=>{
+ e.preventDefault();const item=queue.find(i=>i.id===current),f=e.currentTarget;
+ if(!item?.cues)return;
+ try{const command=framecutCaptions(item.cues,f.elements.project.value,f.elements.clip.value,f.elements.placement.value,f.elements.size.value);download(new Blob([JSON.stringify(command,null,2)+"\n"],{type:"application/json"}),exportStem(item.file.name)+".framecut.json");$("framecut-status").textContent="Framecut caption request exported. Review before sending to the local API.";}
+ catch(err){$("framecut-status").textContent=err.message;}
+};
+async function checkpointAction(action){
+ if(active){$("checkpoint-status").textContent="Stop transcription before using checkpoints.";return;}
+ const buttons=["checkpoint-save","checkpoint-load","checkpoint-delete"].map($);buttons.forEach(b=>b.disabled=true);
+ try{
+  if(action==="save"){if(!queue.length)throw Error("Add media before saving.");if(!confirm("Store original media and caption edits on this browser until you delete the checkpoint?"))return;const items=checkpointItems(queue);await checkpointOp("readwrite",s=>s.put({version:1,items},"current"));$("checkpoint-status").textContent="Checkpoint saved on this device.";}
+  if(action==="load"){const data=await checkpointOp("readonly",s=>s.get("current"));if(data?.version!==1)throw Error("No saved checkpoint.");const items=checkpointItems(data.items);if(queue.length&&!confirm("Replace the current queue with the saved checkpoint?"))return;queue.splice(0,queue.length,...items.map(i=>({...i,id:++serial})));render();$("checkpoint-status").textContent="Restored completed captions and queued unfinished files.";}
+  if(action==="delete"){await checkpointOp("readwrite",s=>s.delete("current"));$("checkpoint-status").textContent="Saved media checkpoint deleted.";}
+ }catch(err){$("checkpoint-status").textContent=err?.message||"Checkpoint unavailable.";}finally{buttons.forEach(b=>b.disabled=false);}
+}
+$("checkpoint-save").onclick=()=>checkpointAction("save");
+$("checkpoint-load").onclick=()=>checkpointAction("load");
+$("checkpoint-delete").onclick=()=>checkpointAction("delete");

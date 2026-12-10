@@ -87,3 +87,10 @@ test("ASS export applies style and neutralizes override tags",()=>{
 test("vocabulary correction preserves timing and treats replacement literally",async()=>{
  const {replaceVocabulary}=await import("../docs/transcript.mjs");const cues=[{start:0,end:1,text:"Yuzha Yuzha"}];const r=replaceVocabulary(cues,"Yuzha","Yuzuha");assert.equal(r.count,2);assert.deepEqual(r.cues,[{start:0,end:1,text:"Yuzuha Yuzuha"}]);assert.equal(cues[0].text,"Yuzha Yuzha");
 });
+
+test("Framecut export matches the captions.place contract",async()=>{
+ const {framecutCaptions}=await import("../docs/transcript.mjs");const cue={start:0,end:1,text:"Hello"};const r=framecutCaptions([cue],"/local/project","clip-1");assert.deepEqual(r.params,{path:"/local/project",clipId:"clip-1",segments:[cue],placement:"bottom",size:"medium"});assert.equal(r.method,"captions.place");assert.throws(()=>framecutCaptions([{...cue,end:-1}],"/a","c"));
+});
+test("checkpoint resets unfinished work but retains completed cues",async()=>{
+ const {checkpointItems}=await import("../docs/transcript.mjs");const file={name:"test.wav",size:10,lastModified:1};const cues=[{start:0,end:1,text:"hello"}];const r=checkpointItems([{file,status:"active",cues},{file,status:"done",cues,settingsKey:"quick:en"}]);assert.equal(r[0].status,"queued");assert.equal(r[0].cues,undefined);assert.deepEqual(r[1].cues,cues);
+});
