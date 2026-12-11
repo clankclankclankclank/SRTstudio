@@ -1,7 +1,7 @@
 name: Upgrade verification
 on:
   push:
-    branches: ['upgrade/**']
+    branches: [main, 'upgrade/**']
   pull_request:
 permissions:
   contents: read
