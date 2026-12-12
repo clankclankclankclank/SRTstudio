@@ -35,6 +35,8 @@ export function normalizeCues(chunks, duration) {
 const escapeCue = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export function serialize(cues, format, style) {
+  if (format === "json") return JSON.stringify(cues, null, 2) + "\n";
+  if (format === "tsv") return "start\tend\ttext\n" + cues.map(c => [c.start, c.end, String(c.text).replace(/[\t\r\n]+/g, " ")].join("\t")).join("\n") + "\n";
   if (format === "ass") return serializeAss(cues, style);
   if (format === "txt") return cues.map((c) => c.text).join("\n") + "\n";
   if (format !== "srt" && format !== "vtt") throw new Error("Unknown subtitle format.");
