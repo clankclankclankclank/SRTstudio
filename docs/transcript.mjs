@@ -16,7 +16,7 @@ export function normalizeCues(chunks, duration) {
   for (let i = 0; i < chunks.length; i++) {
     const chunk = chunks[i], text = textOf(chunk?.text);
     if (!text) continue;
-    const [rawStart, rawEnd] = chunk?.timestamp || [];
+    const [rawStart, rawEnd] = Array.isArray(chunk?.timestamp) ? chunk.timestamp : [];
     const nextStart = chunks[i + 1]?.timestamp?.[0];
     const start = Math.max(previousEnd, Math.min(length, Number.isFinite(rawStart) ? millis(rawStart) : previousEnd));
     const requestedEnd = Number.isFinite(rawEnd) ? millis(rawEnd) :
