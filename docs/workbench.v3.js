@@ -145,6 +145,7 @@ function cleanupPreview() {
   replayEnd = undefined;
   audio.pause();
   audio.removeAttribute("src");
+  audio.load();
   if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = undefined; }
 }
 
