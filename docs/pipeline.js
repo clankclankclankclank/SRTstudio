@@ -34,9 +34,13 @@ function playPipeline() {
 }
 
 replay.addEventListener('click', playPipeline);
+if (typeof IntersectionObserver === "undefined") {
+  playPipeline();
+} else {
 const onScreen = new IntersectionObserver(entries => {
   if (!entries.some(entry => entry.intersectionRatio >= .6)) return;
   onScreen.disconnect();
   playPipeline();
 }, {threshold:.6});
 onScreen.observe(pipeline);
+}
