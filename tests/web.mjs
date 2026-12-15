@@ -101,3 +101,14 @@ test("local speaker suggestions separate synthetic acoustic profiles",async()=>{
  const cues=Array.from({length:4},(_,i)=>({start:i,end:i+1,text:"x"}));
  const labels=suggestSpeakers(pcm,cues,2);assert.equal(labels[0].speaker,labels[2].speaker);assert.equal(labels[1].speaker,labels[3].speaker);assert.notEqual(labels[0].speaker,labels[1].speaker);
 });
+
+ test("silent completed files remain complete in checkpoints", async () => {
+  const { checkpointItems } = await import("../docs/transcript.mjs");
+  const file = {name:"silent.wav",size:10,lastModified:1};
+  const [item] = checkpointItems([{file,status:"done",cues:[],settingsKey:"quick:en"}]);
+  assert.equal(item.status,"done");
+  assert.deepEqual(item.cues,[]);
+ });
+ test("malformed timestamp metadata does not crash normalization", () => {
+  assert.deepEqual(normalizeCues([{text:"hello",timestamp:42}],1),[{start:0,end:1,text:"hello"}]);
+ });
