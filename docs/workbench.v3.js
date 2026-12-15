@@ -166,7 +166,7 @@ function renderStyledCaption() {
   const overlay = $("caption-overlay");
   const cues = selectedOutput()?.cues ?? [];
   overlay.textContent = cues.find(cue => audio.currentTime >= cue.start && audio.currentTime < cue.end)?.text
-    ?? (audio.paused ? cues[0]?.text ?? "" : "");
+    ?? "";
   overlay.style.fontFamily = controls.font.value;
   overlay.style.fontSize = controls.size.value + "px";
   overlay.style.top = controls.placement.value === "top" ? "10%" : controls.placement.value === "center" ? "50%" : "";
