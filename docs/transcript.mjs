@@ -119,10 +119,11 @@ export function makeZip(entries) {
 // ASS uses centiseconds and a fixed 1920x1080 script resolution.
 export function serializeAss(cues, style = {}) {
   const fonts = {'system-ui':'Arial',Georgia:'Georgia',monospace:'Courier New'};
-  const font = fonts[style.font] || 'Arial';
+  const font = Object.hasOwn(fonts, style.font) ? fonts[style.font] : 'Arial';
   const rawSize = Number(style.size);
   const size = Number.isFinite(rawSize) ? Math.min(80, Math.max(24, Math.round(rawSize * 2))) : 44;
-  const alignment = {top:8,center:5,bottom:2}[style.placement] || 2;
+  const alignments = {top:8,center:5,bottom:2};
+  const alignment = Object.hasOwn(alignments, style.placement) ? alignments[style.placement] : 2;
   const time = seconds => {
     const n=Math.max(0,Math.round(Number(seconds)*100));
     if(!Number.isFinite(n))throw Error('Invalid cue time');
