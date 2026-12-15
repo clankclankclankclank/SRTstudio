@@ -185,7 +185,7 @@ $("sync-form").onsubmit = event => {
   const multiplier = scale.valueAsNumber / 100;
   const adjust = time => Math.round((time * multiplier + delay) * 1000) / 1000;
   const next = item.cues.map(cue => ({...cue, start:adjust(cue.start), end:adjust(cue.end)}));
-  if (!Number.isFinite(delay) || !Number.isFinite(multiplier) ||
+  if (!Number.isFinite(delay) || !Number.isFinite(multiplier) || multiplier <= 0 ||
       next.some(cue => cue.start < 0 || cue.end <= cue.start || !Number.isFinite(cue.end))) {
     $("sync-status").textContent = "Choose a delay and scale that keep every cue at zero or later with a positive duration.";
     return;
