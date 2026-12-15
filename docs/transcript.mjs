@@ -164,5 +164,5 @@ export function checkpointItems(items){
  return items.map(i=>{if(!i.file||typeof i.file.name!=="string"||typeof i.file.size!=="number"||i.file.size<1||i.file.size>150*1024*1024)throw Error("Invalid media file.");
  const cues=Array.isArray(i.cues)?i.cues.map(c=>{if(!Number.isFinite(c.start)||!Number.isFinite(c.end)||c.start<0||c.end<=c.start||typeof c.text!=="string"||c.text.length>10000)throw Error("Invalid checkpoint cue.");return {start:c.start,end:c.end,text:c.text,...(typeof c.speaker==='string'?{speaker:c.speaker.slice(0,80)}:{}),...(Number.isFinite(c.separation)?{separation:c.separation}:{})}}):undefined;
  if(cues?.length>50000)throw Error("Too many cues.");
- return {file:i.file,key:JSON.stringify([i.file.name,i.file.size,i.file.lastModified]),status:i.status==="done"&&cues?.length?"done":"queued",cues:i.status==="done"?cues:undefined,settingsKey:typeof i.settingsKey==="string"?i.settingsKey:undefined};});
+ return {file:i.file,key:JSON.stringify([i.file.name,i.file.size,i.file.lastModified]),status:i.status==="done"&&Array.isArray(cues)?"done":"queued",cues:i.status==="done"?cues:undefined,settingsKey:typeof i.settingsKey==="string"?i.settingsKey:undefined};});
 }
