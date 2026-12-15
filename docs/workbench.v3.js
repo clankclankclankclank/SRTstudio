@@ -671,7 +671,9 @@ $("vocab-form").onsubmit=e=>{
 const checkpointDb=()=>new Promise((resolve,reject)=>{
  const req=indexedDB.open("srt-studio-local-checkpoints",1);
  req.onupgradeneeded=()=>req.result.createObjectStore("batch");
- req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ let blocked=false;
+ req.onblocked=()=>{blocked=true;reject(Error("Close other Studio tabs and retry the checkpoint."));};
+ req.onsuccess=()=>{if(blocked){req.result.close();return;}req.result.onversionchange=()=>req.result.close();resolve(req.result);};req.onerror=()=>reject(req.error);
 });
 async function checkpointOp(mode,action){
  const db=await checkpointDb();
